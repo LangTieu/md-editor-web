@@ -30,7 +30,7 @@ const katexCss = { name: 'inline-katex-css', setup(build) {
     'process.env.APP_ID': JSON.stringify(process.env.APP_ID || '')
   }, metafile: true });
   const outputs = Object.keys(result.metafile.outputs);
-  const output = outputs.find(f => f.endsWith('/web/dist/main.js'));
+  const output = outputs.find(f => f.endsWith('web/dist/main.js'));
   const hash = require('node:crypto').createHash('sha256').update(fs.readFileSync(output)).digest('hex').slice(0, 12);
   const hashed = path.join(project, 'web/dist', `main.${hash}.js`);
   fs.renameSync(output, hashed);
