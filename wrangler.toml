@@ -1,0 +1,9 @@
+name = "md-editor-web"
+pages_build_output_dir = "./web"
+compatibility_date = "2026-12-10"
+
+[vars]
+# Set these in the Cloudflare Pages dashboard, not in source control:
+# ACCESS_TEAM_DOMAIN = "https://<team>.cloudflareaccess.com"
+# ACCESS_AUD = "<Cloudflare Access application AUD tag>"
+# ALLOWED_EMAILS = "person1@example.com,person2@example.com"
