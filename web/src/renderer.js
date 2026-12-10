@@ -14,6 +14,7 @@ import DOMPurify from 'dompurify';
 import { createMathContext, hydrateMath, installMath } from './math.js';
 import katexCss from 'virtual:katex-css';
 import { installPreviewLinkPolicy, filterPreviewInputs } from './security/links.js';
+import { buildExportHtml } from './export/html.js';
 import { t as translate, getLocale, setLocale as applyLocale, segmentWords, formatNumber } from './i18n/index.js';
 
 import hljsLightCss from 'highlight.js/styles/github.css';
@@ -482,16 +483,13 @@ function onDirtyChange(callback) { dirtyCallback = typeof callback === 'function
 function setImageResolver(resolver) { clearImageUrls(); imageResolver = typeof resolver === 'function' ? resolver : async () => null; renderPreview(); }
 function setLocale(value) { locale = value === 'vi' ? 'vi' : 'en'; applyLocale(locale); updateStatus(); }
 
-function exportDocument(imageMode) {
+async function exportDocument(imageMode) {
   const content = getContent();
-  const firstHeading = content.match(/^#\s+(.+)$/m);
-  const title = firstHeading ? firstHeading[1] : translate('export.document');
-  return `<!DOCTYPE html>
-<html lang="${getLocale()}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data: https: http:; font-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>${md.utils.escapeHtml(title)}</title>
-<style>${mathStyle.textContent}\n${previewStyle.textContent}\n${hljsLight.textContent}\nbody{margin:0;background:#fff}</style>
-</head><body><article class="markdown-body">${renderMarkdown(content, imageMode)}</article></body></html>`;
+  return buildExportHtml({
+    content, locale: getLocale(), renderMarkdown,
+    resolveImage: path => imageResolver(currentFilePath, path),
+    styles: { math: mathStyle.textContent, preview: previewStyle.textContent, highlight: hljsLight.textContent }
+  });
 }
 
 async function exportHtml(mode = 'html') { return exportDocument(mode); }

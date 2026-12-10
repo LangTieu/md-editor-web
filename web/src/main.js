@@ -2,6 +2,7 @@ import { loadDocument, markSaved, getContent, onDirtyChange, exportHtml, setImag
 import { availableProviders } from './storage/detect.js';
 import { DocumentSession } from './session/session.js';
 import { openUtf8File } from './storage/provider.js';
+import { printHtml } from './export/print.js';
 import { t, applyDom } from './i18n/index.js';
 
 const providers = availableProviders();
@@ -174,8 +175,8 @@ async function createNew() {
 async function exportFile(kind) {
   const html = await exportHtml(kind === 'pdf' ? 'pdf' : 'html');
   if (kind === 'pdf') {
-    const frame = document.createElement('iframe'); frame.hidden = true; frame.sandbox = 'allow-same-origin allow-modals'; frame.srcdoc = html; document.body.append(frame);
-    frame.onload = async () => { try { await frame.contentDocument.fonts.ready; await Promise.all([...frame.contentDocument.images].map(img => img.decode().catch(() => {}))); frame.contentWindow.print(); } finally { setTimeout(() => frame.remove(), 60_000); } };
+    try { await printHtml(html); }
+    catch (error) { await showDialog(t('file.exportUnavailable'), error.message); await exportFile('html'); }
     return;
   }
   const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' })); const a = document.createElement('a'); a.href = url; a.download = session?.name?.replace(/\.[^.]+$/, '.html') || t('file.exportName'); a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);

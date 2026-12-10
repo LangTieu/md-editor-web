@@ -24,17 +24,17 @@ const katexCss = { name: 'inline-katex-css', setup(build) {
 }};
 (async () => {
   fs.mkdirSync(path.join(project, 'web/dist'), { recursive: true });
-  const result = await esbuild.build({ entryPoints: [path.join(project, 'web/src/main.js')], outfile: path.join(project, 'web/dist/renderer.js'), bundle: true, minify: true, loader: { '.css': 'text', '.json': 'json' }, plugins: [katexCss], define: {
+  const result = await esbuild.build({ entryPoints: [path.join(project, 'web/src/main.js')], outfile: path.join(project, 'web/dist/main.js'), bundle: true, minify: true, loader: { '.css': 'text', '.json': 'json' }, plugins: [katexCss], define: {
     'process.env.GOOGLE_CLIENT_ID': JSON.stringify(process.env.GOOGLE_CLIENT_ID || ''),
     'process.env.PICKER_API_KEY': JSON.stringify(process.env.PICKER_API_KEY || ''),
     'process.env.APP_ID': JSON.stringify(process.env.APP_ID || '')
   }, metafile: true });
   const outputs = Object.keys(result.metafile.outputs);
-  const output = outputs.find(f => f.endsWith('/web/dist/renderer.js'));
+  const output = outputs.find(f => f.endsWith('/web/dist/main.js'));
   const hash = require('node:crypto').createHash('sha256').update(fs.readFileSync(output)).digest('hex').slice(0, 12);
-  const hashed = path.join(project, 'web/dist', `renderer.${hash}.js`);
+  const hashed = path.join(project, 'web/dist', `main.${hash}.js`);
   fs.renameSync(output, hashed);
-  const html = fs.readFileSync(path.join(project, 'web/index.html'), 'utf8').replace(/<script[^>]*src="dist\/renderer[^"]+"[^>]*><\/script>/g, '').replace('</body>', `  <script src="dist/${path.basename(hashed)}"></script>\n</body>`);
+  const html = fs.readFileSync(path.join(project, 'web/index.html'), 'utf8').replace(/<script[^>]*src="dist\/main[^"]+"[^>]*><\/script>/g, '').replace('</body>', `  <script src="dist/${path.basename(hashed)}"></script>\n</body>`);
   fs.writeFileSync(path.join(project, 'web/index.html'), html);
   for (const f of fs.readdirSync(path.join(project, 'web/dist'))) if (f !== path.basename(hashed)) fs.rmSync(path.join(project, 'web/dist', f), { recursive: true, force: true });
 })().catch(error => { console.error(error); process.exitCode = 1; });
