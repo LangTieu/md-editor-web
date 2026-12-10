@@ -1,3 +1,5 @@
 # P0 progress log
 
 - T0: implemented — web frontend copied from `cpp-webview2/web`, MIT LICENSE/NOTICE retained, npm scripts and hash-named bundle scaffold added. `npm test` and `npm run bundle` are blocked because the workspace has no installed esbuild dependencies and npm registry access is restricted; `npm ci` stalled with no child process/output. E2E scaffold currently reports that browser specs arrive with implementation tasks. Push/CI validation pending.
+- T0 push: blocked — `git push -u origin t0` failed because `github.com` cannot be resolved from this sandbox.
+- T1: implemented module API (`loadDocument`, `markSaved`, `getContent`, `onDirtyChange`, `runCommand`, `exportHtml`, `setImageResolver`, `setLocale`), removed WebView bridge calls, introduced browser entry point, and replaced the Windows image endpoint with provider-based resolution. `node --check` passed. `npm test` and `npm run bundle` remain blocked by missing `esbuild` after npm registry access stalled. Browser smoke checks unavailable without dependencies.

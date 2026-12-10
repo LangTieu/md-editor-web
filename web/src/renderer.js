@@ -67,7 +67,9 @@ md.renderer.rules.fence = (tokens, idx, options, env, self) => {
 // The host resolves these paths against the current document and enforces the
 // allowed filesystem scope. Never expose an absolute local path to the preview.
 let currentFilePath = null;
-const imageEndpoint = 'https://md-editor.local/__image?path=';
+let imageResolver = async () => null;
+let dirtyCallback = () => {};
+let locale = 'en';
 
 function relativeImagePath(src) {
   if (!src) return null;
@@ -95,35 +97,6 @@ function isSafeRelativeImagePath(path) {
   return true;
 }
 
-function documentFileUrl(filePath) {
-  if (!filePath) return null;
-  let path = filePath.replace(/\\/g, '/');
-  // Handle both ordinary and extended-length Windows paths, including UNC.
-  if (/^\/\/\?\/UNC\//i.test(path)) path = '//' + path.slice(8);
-  else if (/^\/\/\?\/[a-z]:\//i.test(path)) path = path.slice(4);
-  const encodeSegments = value => value.split('/').map(encodeURIComponent).join('/');
-  if (/^[a-z]:\//i.test(path)) return 'file:///' + path.slice(0, 2) + '/' + encodeSegments(path.slice(3));
-  if (path.startsWith('//')) {
-    const slash = path.indexOf('/', 2);
-    if (slash < 0) return null;
-    return 'file://' + path.slice(2, slash) + '/' + encodeSegments(path.slice(slash + 1));
-  }
-  if (path.startsWith('/')) return 'file:///' + encodeSegments(path.slice(1));
-  return null;
-}
-
-function fileImageUrl(path) {
-  try {
-    const base = documentFileUrl(currentFilePath);
-    if (!base) return null;
-    // Encode each segment, not the separators; URL resolves ../ and ./.
-    const relative = path.replace(/\\/g, '/').split('/').map(encodeURIComponent).join('/');
-    return new URL(relative, base).href;
-  } catch (_) {
-    return null;
-  }
-}
-
 function renderMarkdown(src, imageMode = 'preview') {
   const mathContext = createMathContext();
   const fragment = DOMPurify.sanitize(md.render(src, { mathContext }), {
@@ -142,13 +115,8 @@ function renderMarkdown(src, imageMode = 'preview') {
       img.removeAttribute('src');
       return;
     }
-    if (imageMode === 'html') {
-      const fileUrl = fileImageUrl(path);
-      if (fileUrl) img.setAttribute('src', fileUrl);
-      // An unsaved document has no base; keep the relative URL in the export.
-    } else {
-      img.setAttribute('src', imageEndpoint + encodeURIComponent(path));
-    }
+    img.dataset.mdSrc = path;
+    if (imageMode === 'html') img.setAttribute('src', path);
   });
   return container.innerHTML;
 }
@@ -219,7 +187,7 @@ function createEditorState(content) {
       wrapComp.of(wrap ? EditorView.lineWrapping : []),
       EditorView.updateListener.of(u => {
         if (u.docChanged) {
-          window.api.setDirty(u.state.doc.toString() !== savedDoc);
+          dirtyCallback(u.state.doc.toString() !== savedDoc);
           scheduleRender();
         }
         if (u.selectionSet || u.docChanged) updateStatus();
@@ -242,9 +210,16 @@ function scheduleRender() {
   clearTimeout(renderTimer);
   renderTimer = setTimeout(renderPreview, 120);
 }
-function renderPreview() {
+let previewRenderId = 0;
+async function renderPreview() {
+  const renderId = ++previewRenderId;
   preview.innerHTML = renderMarkdown(view.state.doc.toString());
-  syncFromEditor();
+  const images = [...preview.querySelectorAll('img[data-md-src]')];
+  await Promise.all(images.map(async img => {
+    const path = img.dataset.mdSrc;
+    try { const blob = await imageResolver(currentFilePath, path); if (blob && renderId === previewRenderId && img.isConnected) img.src = URL.createObjectURL(blob); } catch (_) { img.removeAttribute('src'); }
+  }));
+  if (renderId === previewRenderId) syncFromEditor();
 }
 
 // ---------------- scroll sync (editor -> preview) ----------------
@@ -410,7 +385,7 @@ const commands = {
 function runCommand(name) {
   if (Object.prototype.hasOwnProperty.call(commands, name)) commands[name]();
 }
-window.api.onCommand(runCommand);
+
 document.querySelectorAll('#toolbar button').forEach(b => {
   b.addEventListener('mousedown', e => e.preventDefault()); // keep editor focus
   b.addEventListener('click', () => runCommand(b.dataset.cmd));
@@ -454,35 +429,32 @@ function updateStatus() {
   stCount.textContent = `${cjk + words} 字 · ${text.length} 字符`;
 }
 
-// ---------------- file events ----------------
-window.api.onFileLoaded(({ content, filePath }) => {
+// ---------------- document API ----------------
+function loadDocument({ content = '', name = '', key = null } = {}) {
   clearTimeout(renderTimer);
   renderTimer = null;
-  currentFilePath = filePath || null;
-  savedDoc = content;
-  // A fresh state clears the previous document's undo history and selection.
+  currentFilePath = key;
   view.setState(createEditorState(content));
-  // CodeMirror represents loaded line endings in its canonical text form.
   savedDoc = view.state.doc.toString();
   view.scrollDOM.scrollTop = 0;
   previewWrap.scrollTop = 0;
-  stFile.textContent = filePath || '未命名';
+  stFile.textContent = name || 'Untitled';
   updateStatus();
-  window.api.setDirty(false);
+  dirtyCallback(false);
   renderPreview();
   view.focus();
-});
-window.api.onFileSaved(({ filePath, content }) => {
-  // The host may have saved an earlier snapshot while the user kept typing.
-  savedDoc = content;
-  currentFilePath = filePath || null;
-  stFile.textContent = filePath || '未命名';
-  window.api.setDirty(view.state.doc.toString() !== savedDoc);
-  renderPreview();
-});
+}
+function markSaved(snapshot = view.state.doc.toString()) {
+  savedDoc = typeof snapshot === 'string' ? snapshot : snapshot.content;
+  dirtyCallback(view.state.doc.toString() !== savedDoc);
+}
+function getContent() { return view.state.doc.toString(); }
+function onDirtyChange(callback) { dirtyCallback = typeof callback === 'function' ? callback : () => {}; }
+function setImageResolver(resolver) { imageResolver = typeof resolver === 'function' ? resolver : async () => null; }
+function setLocale(value) { locale = value === 'vi' ? 'vi' : 'en'; document.documentElement.lang = locale; }
 
 function exportDocument(imageMode) {
-  const content = view.state.doc.toString();
+  const content = getContent();
   const firstHeading = content.match(/^#\s+(.+)$/m);
   const title = firstHeading ? firstHeading[1] : 'Document';
   return `<!DOCTYPE html>
@@ -493,12 +465,7 @@ function exportDocument(imageMode) {
 </head><body><article class="markdown-body">${renderMarkdown(content, imageMode)}</article></body></html>`;
 }
 
-window.api.onRequest(action => {
-  if (action === 'content') return view.state.doc.toString();
-  if (action === 'exportHtml') return exportDocument('html');
-  if (action === 'exportPdf') return exportDocument('pdf');
-  throw new Error('Unsupported WebView2 request');
-});
+async function exportHtml(mode = 'html') { return exportDocument(mode); }
 
 // Opening a dropped file is a native host operation. Only suppress the web
 // page's default file-drop navigation; never try to recover a native path here.
@@ -558,5 +525,5 @@ setView(localStorage.getItem('view') || 'split');
 updateStatus();
 renderPreview();
 view.focus();
-// The host may now safely send the initial document and requests.
-window.api.ready();
+
+export { loadDocument, markSaved, getContent, onDirtyChange, runCommand, exportHtml, setImageResolver, setLocale };

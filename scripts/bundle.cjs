@@ -24,7 +24,7 @@ const katexCss = { name: 'inline-katex-css', setup(build) {
 }};
 (async () => {
   fs.mkdirSync(path.join(project, 'web/dist'), { recursive: true });
-  const result = await esbuild.build({ entryPoints: [path.join(project, 'web/src/renderer.js')], outfile: path.join(project, 'web/dist/renderer.js'), bundle: true, minify: true, loader: { '.css': 'text', '.json': 'json' }, plugins: [katexCss], define: {
+  const result = await esbuild.build({ entryPoints: [path.join(project, 'web/src/main.js')], outfile: path.join(project, 'web/dist/renderer.js'), bundle: true, minify: true, loader: { '.css': 'text', '.json': 'json' }, plugins: [katexCss], define: {
     'process.env.GOOGLE_CLIENT_ID': JSON.stringify(process.env.GOOGLE_CLIENT_ID || ''),
     'process.env.PICKER_API_KEY': JSON.stringify(process.env.PICKER_API_KEY || ''),
     'process.env.APP_ID': JSON.stringify(process.env.APP_ID || '')
