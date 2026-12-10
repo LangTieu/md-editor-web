@@ -13,6 +13,7 @@ import hljs from 'highlight.js';
 import DOMPurify from 'dompurify';
 import { createMathContext, hydrateMath, installMath } from './math.js';
 import katexCss from 'virtual:katex-css';
+import { installPreviewLinkPolicy, filterPreviewInputs } from './security/links.js';
 import { t, getLocale, setLocale as applyLocale, segmentWords, formatNumber } from './i18n/index.js';
 
 import hljsLightCss from 'highlight.js/styles/github.css';
@@ -101,10 +102,12 @@ function isSafeRelativeImagePath(path) {
 function renderMarkdown(src, imageMode = 'preview') {
   const mathContext = createMathContext();
   const fragment = DOMPurify.sanitize(md.render(src, { mathContext }), {
-    ADD_ATTR: ['data-line', 'target'],
+    ADD_ATTR: ['data-line', 'target', 'type', 'checked', 'disabled'],
+    FORBID_TAGS: ['style', 'form', 'button', 'textarea', 'select'],
     RETURN_DOM_FRAGMENT: true
   });
   hydrateMath(fragment, mathContext, DOMPurify);
+  filterPreviewInputs(fragment);
   const container = document.createElement('div');
   container.appendChild(fragment);
   // Also handle <img src> in permitted Markdown HTML. Setting file: URLs only
@@ -117,6 +120,7 @@ function renderMarkdown(src, imageMode = 'preview') {
       return;
     }
     img.dataset.mdSrc = path;
+    img.setAttribute('referrerpolicy', 'no-referrer');
     if (imageMode === 'html') img.setAttribute('src', path);
   });
   return container.innerHTML;
@@ -206,6 +210,7 @@ const view = new EditorView({
 // ---------------- preview ----------------
 const preview = document.getElementById('preview');
 const previewWrap = document.getElementById('preview-wrap');
+installPreviewLinkPolicy(preview);
 
 function scheduleRender() {
   clearTimeout(renderTimer);
