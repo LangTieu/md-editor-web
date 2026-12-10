@@ -1,4 +1,4 @@
-export class ConflictError extends Error { constructor(message = 'Document changed elsewhere') { super(message); this.name = 'ConflictError'; } }
+export class ConflictError extends Error { constructor(message = 'Document changed elsewhere', details = null) { super(message); this.name = 'ConflictError'; this.details = details; } }
 export class AuthError extends Error { constructor(message = 'Authentication required') { super(message); this.name = 'AuthError'; } }
 export class NotSupportedError extends Error { constructor(message = 'Operation is not supported') { super(message); this.name = 'NotSupportedError'; } }
 export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;

@@ -19,6 +19,7 @@ async function permission(handle, write = false) {
   return await handle.requestPermission(descriptor) === 'granted';
 }
 export class FileSystemProvider {
+  constructor({ chooseFile = entries => entries[0] || null } = {}) { this.chooseFile = chooseFile; }
   id = 'fsa';
   capabilities = { overwrite: true, relativeImages: true, needsAuth: false };
   async open() {
@@ -32,8 +33,13 @@ export class FileSystemProvider {
   async openFolder() {
     if (!window.showDirectoryPicker) return null;
     const directory = await window.showDirectoryPicker({ mode: 'readwrite' });
-    const key = crypto.randomUUID(); await persist(key, directory);
-    return { handle: { key, name: directory.name, providerId: this.id, ref: { directory } }, content: '' };
+    const entries = [];
+    for await (const [name, handle] of directory.entries()) if (handle.kind === 'file' && /\.(md|markdown|txt)$/i.test(name)) entries.push({ name, handle });
+    const selected = await this.chooseFile(entries);
+    if (!selected) return null;
+    const key = crypto.randomUUID(); await persist(key, { file: selected.handle, directory });
+    const file = await selected.handle.getFile();
+    return { handle: { key, name: file.name, providerId: this.id, ref: { file: selected.handle, directory } }, content: decodeDocument(await file.arrayBuffer()) };
   }
   async save(handle, content) {
     const file = handle.ref?.file;

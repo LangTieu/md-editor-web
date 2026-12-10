@@ -23,3 +23,14 @@ body.view-preview #divider,body.view-preview #editor{display:none}
 #statusbar{display:flex;gap:16px;padding:2px 12px;font-size:12px;background:var(--accent);color:#fff;flex:none;white-space:nowrap}
 body.dark #statusbar{background:#2d333b;color:#c9d1d9}
 #st-file{overflow:hidden;text-overflow:ellipsis}
+
+#file-menu { position: relative; }
+#file-menu > summary { list-style: none; cursor: pointer; padding: 6px 10px; border: 1px solid #bbb; border-radius: 4px; }
+#file-menu > summary::-webkit-details-marker { display: none; }
+.file-menu-items { position: absolute; z-index: 20; top: 100%; left: 0; min-width: 190px; padding: 5px; background: var(--toolbar-bg, #fff); border: 1px solid #aaa; box-shadow: 0 4px 12px #0003; }
+.file-menu-items button { display: block; width: 100%; text-align: left; }
+#app-dialog { max-width: min(560px, 90vw); max-height: 80vh; border: 1px solid #888; border-radius: 8px; }
+#app-dialog::backdrop { background: #0006; }
+#dialog-content { max-height: 55vh; overflow: auto; }
+#dialog-content button { display: block; width: 100%; text-align: left; margin: 4px 0; }
+#dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }

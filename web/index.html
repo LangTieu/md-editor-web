@@ -26,6 +26,7 @@
     <button data-cmd="codeblock" data-i18n-title="" title="">{ }</button>
     <button data-cmd="table" data-i18n-title="" title="">▦</button>
     <button data-cmd="hr" data-i18n-title="" title="">―</button>
+    <details id="file-menu"><summary data-i18n="file.menu">File</summary><div class="file-menu-items" role="menu"><button data-file-action="new" data-i18n="file.new" role="menuitem">New</button><button data-file-action="open-drive" data-i18n="file.openDrive" role="menuitem">Open from Drive…</button><button data-file-action="open-local" data-i18n="file.openLocal" role="menuitem">Open from device…</button><button data-file-action="open-folder" data-i18n="file.openFolder" role="menuitem">Open folder…</button><button data-file-action="save" data-i18n="file.save" role="menuitem">Save</button><button data-file-action="save-as" data-i18n="file.saveAs" role="menuitem">Save as…</button><button data-file-action="export-html" data-i18n="file.exportHtml" role="menuitem">Export HTML</button><button data-file-action="export-pdf" data-i18n="file.exportPdf" role="menuitem">Export PDF</button><button data-file-action="auth" data-i18n="file.reconnect" role="menuitem">Reconnect</button></div></details>
     <span class="spacer"></span>
     <button id="locale-vi" type="button">VI</button><button id="locale-en" type="button">EN</button>
     <button data-cmd="view-editor" data-i18n-title="" title="" data-i18n="view.editor">Editor</button>
@@ -39,13 +40,14 @@
     <div id="preview-wrap"><article id="preview" class="markdown-body"></article></div>
   </div>
   <div id="statusbar">
-    <span id="st-file" data-i18n="file.untitled">Untitled</span>
+    <span id="st-file" data-i18n="file.untitled">Untitled</span><span id="st-save-status" aria-live="polite"></span>
     <span class="spacer"></span>
     <span id="st-pos">Line 1, column 1</span>
     <span id="st-count">0 words · 0 characters</span>
     <span>UTF-8</span>
     <span>Markdown</span>
   </div>
+  <dialog id="app-dialog" aria-labelledby="dialog-title"><h2 id="dialog-title"></h2><div id="dialog-content"></div><div id="dialog-actions"></div></dialog>
   <script src="dist/main.js"></script>
 </body>
 </html>
