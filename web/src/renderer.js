@@ -13,6 +13,7 @@ import hljs from 'highlight.js';
 import DOMPurify from 'dompurify';
 import { createMathContext, hydrateMath, installMath } from './math.js';
 import katexCss from 'virtual:katex-css';
+import { t, getLocale, setLocale as applyLocale, segmentWords, formatNumber } from './i18n/index.js';
 
 import hljsLightCss from 'highlight.js/styles/github.css';
 import hljsDarkCss from 'highlight.js/styles/github-dark.css';
@@ -254,7 +255,7 @@ function syncFromEditor() {
 }
 
 // ---------------- formatting commands ----------------
-function wrapSelection(before, after = before, placeholder = '文本') {
+function wrapSelection(before, after = before, placeholder = t('insert.text')) {
   view.dispatch(view.state.changeByRange(range => {
     const text = view.state.sliceDoc(range.from, range.to);
     if (text.startsWith(before) && text.endsWith(after) && text.length >= before.length + after.length) {
@@ -349,15 +350,15 @@ const commands = {
   task: () => prefixLines(() => '- [ ] ', /^[-*+]\s\[[ xX]\]\s/),
   link: () => {
     const r = view.state.selection.main;
-    const text = view.state.sliceDoc(r.from, r.to) || '链接文字';
+    const text = view.state.sliceDoc(r.from, r.to) || t('insert.link');
     const insert = `[${text}](https://)`;
     view.dispatch({ changes: { from: r.from, to: r.to, insert }, selection: { anchor: r.from + text.length + 3, head: r.from + insert.length - 1 } });
     view.focus();
   },
   image: () => {
     const r = view.state.selection.main;
-    const alt = view.state.sliceDoc(r.from, r.to) || '图片描述';
-    const insert = `![${alt}](图片路径或URL)`;
+    const alt = view.state.sliceDoc(r.from, r.to) || t('insert.imageAlt');
+    const insert = `![${alt}](${t('insert.imagePath')})`;
     view.dispatch({ changes: { from: r.from, to: r.to, insert }, selection: { anchor: r.from + alt.length + 4, head: r.from + insert.length - 1 } });
     view.focus();
   },
@@ -369,7 +370,7 @@ const commands = {
       view.focus();
     } else insertBlock('```js\n\n```', 6);
   },
-  table: () => insertBlock('| 列 1 | 列 2 | 列 3 |\n| --- | --- | --- |\n| 内容 | 内容 | 内容 |', 2),
+  table: () => insertBlock(t('insert.table'), 2),
   hr: () => insertBlock('---'),
   'view-split': () => setView('split'),
   'view-editor': () => setView('editor'),
@@ -399,10 +400,12 @@ window.addEventListener('keydown', e => {
   const key = e.key.toLowerCase();
   let name = null;
   if (control && !e.altKey && !e.shiftKey) {
-    name = { b: 'bold', i: 'italic', k: 'link', f: 'find', '1': 'h1', '2': 'h2', '3': 'h3' }[key];
+    name = { b: 'bold', i: 'italic', k: 'link', f: 'find' }[key];
     if (e.code === 'Backquote') name = 'code';
   } else if (control && !e.altKey && e.shiftKey) {
-    name = { d: 'theme', i: 'image', k: 'codeblock', q: 'quote', u: 'ul', o: 'ol', t: 'task' }[key];
+    name = { d: 'theme', k: 'codeblock', q: 'quote', u: 'ul', o: 'ol', t: 'task' }[key];
+    if (e.altKey && ['Digit1', 'Digit2', 'Digit3'].includes(e.code)) name = { Digit1: 'h1', Digit2: 'h2', Digit3: 'h3' }[e.code];
+    if (e.altKey && key === 'i') name = 'image';
   } else if (control && e.altKey && !e.shiftKey) {
     name = { Digit1: 'view-split', Digit2: 'view-editor', Digit3: 'view-preview' }[e.code];
   } else if (!control && e.altKey && e.shiftKey && e.code === 'Digit5') {
@@ -419,14 +422,13 @@ window.addEventListener('keydown', e => {
 const stPos = document.getElementById('st-pos');
 const stCount = document.getElementById('st-count');
 const stFile = document.getElementById('st-file');
+let countTimer = null;
 function updateStatus() {
   const head = view.state.selection.main.head;
   const line = view.state.doc.lineAt(head);
-  stPos.textContent = `行 ${line.number}, 列 ${head - line.from + 1}`;
-  const text = view.state.doc.toString();
-  const cjk = (text.match(/[㐀-鿿豈-﫿]/g) || []).length;
-  const words = (text.replace(/[㐀-鿿豈-﫿]/g, ' ').match(/[A-Za-z0-9_'-]+/g) || []).length;
-  stCount.textContent = `${cjk + words} 字 · ${text.length} 字符`;
+  stPos.textContent = t('status.position', { line: formatNumber(line.number), column: formatNumber(head - line.from + 1) });
+  clearTimeout(countTimer);
+  countTimer = setTimeout(() => { const text = view.state.doc.toString(); stCount.textContent = t('status.count', { words: formatNumber(segmentWords(text)), chars: formatNumber(text.length) }); }, 300);
 }
 
 // ---------------- document API ----------------
@@ -438,7 +440,7 @@ function loadDocument({ content = '', name = '', key = null } = {}) {
   savedDoc = view.state.doc.toString();
   view.scrollDOM.scrollTop = 0;
   previewWrap.scrollTop = 0;
-  stFile.textContent = name || 'Untitled';
+  stFile.textContent = name || t('file.untitled');
   updateStatus();
   dirtyCallback(false);
   renderPreview();
@@ -451,14 +453,14 @@ function markSaved(snapshot = view.state.doc.toString()) {
 function getContent() { return view.state.doc.toString(); }
 function onDirtyChange(callback) { dirtyCallback = typeof callback === 'function' ? callback : () => {}; }
 function setImageResolver(resolver) { imageResolver = typeof resolver === 'function' ? resolver : async () => null; }
-function setLocale(value) { locale = value === 'vi' ? 'vi' : 'en'; document.documentElement.lang = locale; }
+function setLocale(value) { locale = value === 'vi' ? 'vi' : 'en'; applyLocale(locale); updateStatus(); }
 
 function exportDocument(imageMode) {
   const content = getContent();
   const firstHeading = content.match(/^#\s+(.+)$/m);
-  const title = firstHeading ? firstHeading[1] : 'Document';
+  const title = firstHeading ? firstHeading[1] : t('export.document');
   return `<!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="${getLocale()}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data: https: http:; font-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>${md.utils.escapeHtml(title)}</title>
 <style>${mathStyle.textContent}\n${previewStyle.textContent}\n${hljsLight.textContent}\nbody{margin:0;background:#fff}</style>
@@ -520,6 +522,9 @@ divider.addEventListener('mousedown', e => {
 if (localStorage.getItem('split')) editorEl.style.flexBasis = localStorage.getItem('split') + '%';
 
 // ---------------- init ----------------
+applyLocale(getLocale());
+document.getElementById('locale-vi').addEventListener('click', () => setLocale('vi'));
+document.getElementById('locale-en').addEventListener('click', () => setLocale('en'));
 applyTheme();
 setView(localStorage.getItem('view') || 'split');
 updateStatus();

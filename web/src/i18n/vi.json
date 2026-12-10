@@ -1,0 +1,12 @@
+{
+  "app.title": "MD Editor",
+  "toolbar.h1": "Tiêu đề 1 (Alt+Shift+1)", "toolbar.h2": "Tiêu đề 2 (Alt+Shift+2)", "toolbar.h3": "Tiêu đề 3 (Alt+Shift+3)",
+  "toolbar.bold": "In đậm (Ctrl+B)", "toolbar.italic": "In nghiêng (Ctrl+I)", "toolbar.strike": "Gạch ngang (Alt+Shift+5)", "toolbar.code": "Mã nội dòng (Ctrl+`)",
+  "toolbar.quote": "Trích dẫn (Ctrl+Shift+Q)", "toolbar.ul": "Danh sách dấu đầu dòng (Ctrl+Shift+U)", "toolbar.ol": "Danh sách đánh số (Ctrl+Shift+O)", "toolbar.task": "Danh sách công việc (Ctrl+Shift+T)",
+  "toolbar.link": "Liên kết (Ctrl+K)", "toolbar.image": "Ảnh (Ctrl+Alt+I)", "toolbar.codeblock": "Khối mã (Ctrl+Shift+K)", "toolbar.table": "Bảng", "toolbar.hr": "Đường phân cách",
+  "toolbar.viewEditor": "Chỉ trình soạn thảo (Ctrl+Alt+2)", "toolbar.viewSplit": "Soạn thảo và xem trước (Ctrl+Alt+1)", "toolbar.viewPreview": "Chỉ xem trước (Ctrl+Alt+3)", "toolbar.theme": "Đổi giao diện sáng/tối (Ctrl+Shift+D)",
+  "view.editor": "Soạn thảo", "view.split": "Chia đôi", "view.preview": "Xem trước", "theme": "Giao diện", "file.untitled": "Chưa đặt tên", "status.position": "Dòng {line}, cột {column}",
+  "status.count": "{words} từ · {chars} ký tự", "insert.text": "văn bản", "insert.link": "chữ liên kết", "insert.imageAlt": "mô tả ảnh", "insert.imagePath": "đường-dẫn-hoặc-URL-ảnh",
+  "insert.table": "| Cột 1 | Cột 2 | Cột 3 |\n| --- | --- | --- |\n| nội dung | nội dung | nội dung |", "export.document": "Tài liệu", "search.placeholder": "Tìm kiếm", "search.next": "Tiếp", "search.previous": "Trước", "search.close": "Đóng",
+  "locale.vi": "VI", "locale.en": "EN"
+}

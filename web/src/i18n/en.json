@@ -1,0 +1,12 @@
+{
+  "app.title": "MD Editor",
+  "toolbar.h1": "Heading 1 (Alt+Shift+1)", "toolbar.h2": "Heading 2 (Alt+Shift+2)", "toolbar.h3": "Heading 3 (Alt+Shift+3)",
+  "toolbar.bold": "Bold (Ctrl+B)", "toolbar.italic": "Italic (Ctrl+I)", "toolbar.strike": "Strikethrough (Alt+Shift+5)", "toolbar.code": "Inline code (Ctrl+`)",
+  "toolbar.quote": "Quote (Ctrl+Shift+Q)", "toolbar.ul": "Unordered list (Ctrl+Shift+U)", "toolbar.ol": "Ordered list (Ctrl+Shift+O)", "toolbar.task": "Task list (Ctrl+Shift+T)",
+  "toolbar.link": "Link (Ctrl+K)", "toolbar.image": "Image (Ctrl+Alt+I)", "toolbar.codeblock": "Code block (Ctrl+Shift+K)", "toolbar.table": "Table", "toolbar.hr": "Horizontal rule",
+  "toolbar.viewEditor": "Editor only (Ctrl+Alt+2)", "toolbar.viewSplit": "Editor and preview (Ctrl+Alt+1)", "toolbar.viewPreview": "Preview only (Ctrl+Alt+3)", "toolbar.theme": "Toggle light/dark theme (Ctrl+Shift+D)",
+  "view.editor": "Editor", "view.split": "Split", "view.preview": "Preview", "theme": "Theme", "file.untitled": "Untitled", "status.position": "Line {line}, column {column}",
+  "status.count": "{words} words · {chars} characters", "insert.text": "text", "insert.link": "link text", "insert.imageAlt": "image description", "insert.imagePath": "image-path-or-URL",
+  "insert.table": "| Column 1 | Column 2 | Column 3 |\n| --- | --- | --- |\n| content | content | content |", "export.document": "Document", "search.placeholder": "Search", "search.next": "Next", "search.previous": "Previous", "search.close": "Close",
+  "locale.vi": "VI", "locale.en": "EN"
+}

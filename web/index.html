@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https: http:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
@@ -8,30 +8,31 @@
 </head>
 <body class="light view-split">
   <div id="toolbar">
-    <button data-cmd="h1" title="标题 1 (Ctrl+1)">H1</button>
-    <button data-cmd="h2" title="标题 2 (Ctrl+2)">H2</button>
-    <button data-cmd="h3" title="标题 3 (Ctrl+3)">H3</button>
+    <button data-cmd="h1" data-i18n-title="" title="">H1</button>
+    <button data-cmd="h2" data-i18n-title="" title="">H2</button>
+    <button data-cmd="h3" data-i18n-title="" title="">H3</button>
     <span class="sep"></span>
-    <button data-cmd="bold" title="粗体 (Ctrl+B)"><b>B</b></button>
-    <button data-cmd="italic" title="斜体 (Ctrl+I)"><i>I</i></button>
-    <button data-cmd="strike" title="删除线 (Alt+Shift+5)"><s>S</s></button>
-    <button data-cmd="code" title="行内代码 (Ctrl+`)">&lt;/&gt;</button>
+    <button data-cmd="bold" data-i18n-title="" title=""><b>B</b></button>
+    <button data-cmd="italic" data-i18n-title="" title=""><i>I</i></button>
+    <button data-cmd="strike" data-i18n-title="" title=""><s>S</s></button>
+    <button data-cmd="code" data-i18n-title="" title="">&lt;/&gt;</button>
     <span class="sep"></span>
-    <button data-cmd="quote" title="引用 (Ctrl+Shift+Q)">❝</button>
-    <button data-cmd="ul" title="无序列表 (Ctrl+Shift+U)">•≡</button>
-    <button data-cmd="ol" title="有序列表 (Ctrl+Shift+O)">1≡</button>
-    <button data-cmd="task" title="任务列表 (Ctrl+Shift+T)">☑</button>
+    <button data-cmd="quote" data-i18n-title="" title="">❝</button>
+    <button data-cmd="ul" data-i18n-title="" title="">•≡</button>
+    <button data-cmd="ol" data-i18n-title="" title="">1≡</button>
+    <button data-cmd="task" data-i18n-title="" title="">☑</button>
     <span class="sep"></span>
-    <button data-cmd="link" title="链接 (Ctrl+K)">🔗</button>
-    <button data-cmd="image" title="图片 (Ctrl+Shift+I)">🖼</button>
-    <button data-cmd="codeblock" title="代码块 (Ctrl+Shift+K)">{ }</button>
-    <button data-cmd="table" title="表格">▦</button>
-    <button data-cmd="hr" title="分割线">―</button>
+    <button data-cmd="link" data-i18n-title="" title="">🔗</button>
+    <button data-cmd="image" data-i18n-title="" title="">🖼</button>
+    <button data-cmd="codeblock" data-i18n-title="" title="">{ }</button>
+    <button data-cmd="table" data-i18n-title="" title="">▦</button>
+    <button data-cmd="hr" data-i18n-title="" title="">―</button>
     <span class="spacer"></span>
-    <button data-cmd="view-editor" title="仅编辑 (Ctrl+Alt+2)">编辑</button>
-    <button data-cmd="view-split" title="编辑+预览 (Ctrl+Alt+1)">分栏</button>
-    <button data-cmd="view-preview" title="仅预览 (Ctrl+Alt+3)">预览</button>
-    <button data-cmd="theme" title="切换深色/浅色主题 (Ctrl+Shift+D)">主题</button>
+    <button id="locale-vi" type="button">VI</button><button id="locale-en" type="button">EN</button>
+    <button data-cmd="view-editor" data-i18n-title="" title="" data-i18n="view.editor">Editor</button>
+    <button data-cmd="view-split" data-i18n-title="" title="" data-i18n="view.split">Split</button>
+    <button data-cmd="view-preview" data-i18n-title="" title="" data-i18n="view.preview">Preview</button>
+    <button data-cmd="theme" data-i18n-title="" title="" data-i18n="theme">Theme</button>
   </div>
   <div id="main">
     <div id="editor"></div>
@@ -39,10 +40,10 @@
     <div id="preview-wrap"><article id="preview" class="markdown-body"></article></div>
   </div>
   <div id="statusbar">
-    <span id="st-file">未命名</span>
+    <span id="st-file" data-i18n="file.untitled">Untitled</span>
     <span class="spacer"></span>
-    <span id="st-pos">行 1, 列 1</span>
-    <span id="st-count">0 字</span>
+    <span id="st-pos">Line 1, column 1</span>
+    <span id="st-count">0 words · 0 characters</span>
     <span>UTF-8</span>
     <span>Markdown</span>
   </div>
