@@ -59,15 +59,18 @@ export class DriveProvider {
     const doc = handle?.ref;
     if (!doc?.id) return null;
     const parent = doc.parentId ? await this.list(doc.parentId) : await this.list();
-    const folder = parent.find(item => item.mimeType === 'application/vnd.google-apps.folder' && item.name === `${handle.name.replace(/\.(md|markdown|txt)$/i, '')}.assets`);
+    const folderName = `${handle.name.replace(/\.(md|markdown|txt)$/i, '')}.assets`;
+    const folder = parent.find(item => item.mimeType === 'application/vnd.google-apps.folder' && item.name === folderName);
     if (!folder) return null;
+    const assetPath = path[0] === folderName ? path.slice(1) : path;
+    if (!assetPath.length) return null;
     let children = await this.list(folder.id);
-    for (const name of path.slice(0, -1)) {
+    for (const name of assetPath.slice(0, -1)) {
       const child = children.find(item => item.mimeType === 'application/vnd.google-apps.folder' && item.name === name);
       if (!child) return null;
       children = await this.list(child.id);
     }
-    const file = children.find(item => item.name === path.at(-1) && item.mimeType !== 'application/vnd.google-apps.folder');
+    const file = children.find(item => item.name === assetPath.at(-1) && item.mimeType !== 'application/vnd.google-apps.folder');
     if (!file) return null;
     return await (await this.request(`/files/${encodeURIComponent(file.id)}?raw=1`)).blob();
   }

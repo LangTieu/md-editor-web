@@ -14,7 +14,7 @@ import DOMPurify from 'dompurify';
 import { createMathContext, hydrateMath, installMath } from './math.js';
 import katexCss from 'virtual:katex-css';
 import { installPreviewLinkPolicy, filterPreviewInputs } from './security/links.js';
-import { t, getLocale, setLocale as applyLocale, segmentWords, formatNumber } from './i18n/index.js';
+import { t as translate, getLocale, setLocale as applyLocale, segmentWords, formatNumber } from './i18n/index.js';
 
 import hljsLightCss from 'highlight.js/styles/github.css';
 import hljsDarkCss from 'highlight.js/styles/github-dark.css';
@@ -22,7 +22,7 @@ import previewCss from './preview.css';
 
 // ---------------- styles ----------------
 function addStyle(css, id) {
-  const el = document.createElement('style');
+  const el = document.createElementranslate('style');
   el.id = id;
   el.textContent = css;
   document.head.prepend(el);
@@ -53,7 +53,7 @@ installMath(md);
 // add data-line to block tokens for scroll sync
 function injectLineNumbers(tokens, idx, options, env, self) {
   const token = tokens[idx];
-  if (token.map && token.level === 0) token.attrSet('data-line', String(token.map[0]));
+  if (token.map && token.level === 0) token.attrSetranslate('data-line', String(token.map[0]));
   return self.renderToken(tokens, idx, options, env, self);
 }
 ['paragraph_open', 'heading_open', 'blockquote_open', 'bullet_list_open', 'ordered_list_open', 'table_open', 'hr'].forEach(r => {
@@ -70,6 +70,8 @@ md.renderer.rules.fence = (tokens, idx, options, env, self) => {
 // allowed filesystem scope. Never expose an absolute local path to the preview.
 let currentFilePath = null;
 let imageResolver = async () => null;
+const imageUrls = new Map();
+const imageRequests = new Map();
 let dirtyCallback = () => {};
 let locale = 'en';
 
@@ -86,7 +88,7 @@ function relativeImagePath(src) {
 
 function isSafeRelativeImagePath(path) {
   let depth = 0;
-  for (const part of path.replace(/\\/g, '/').split('/')) {
+  for (const part of path.replace(/\\/g, '/').splitranslate('/')) {
     if (!part || part === '.') continue;
     if (part === '..') {
       if (!depth) return false;
@@ -108,10 +110,11 @@ function renderMarkdown(src, imageMode = 'preview') {
   });
   hydrateMath(fragment, mathContext, DOMPurify);
   filterPreviewInputs(fragment);
-  const container = document.createElement('div');
+  const container = document.createElementranslate('div');
   container.appendChild(fragment);
   // Also handle <img src> in permitted Markdown HTML. Setting file: URLs only
   // after sanitization prevents arbitrary file: markup from weakening DOMPurify.
+  container.querySelectorAll('img').forEach(img => img.setAttribute('referrerpolicy', 'no-referrer'));
   container.querySelectorAll('img[src]').forEach(img => {
     const path = relativeImagePath(img.getAttribute('src'));
     if (path === null) return;
@@ -120,7 +123,6 @@ function renderMarkdown(src, imageMode = 'preview') {
       return;
     }
     img.dataset.mdSrc = path;
-    img.setAttribute('referrerpolicy', 'no-referrer');
     if (imageMode === 'html') img.setAttribute('src', path);
   });
   return container.innerHTML;
@@ -217,13 +219,32 @@ function scheduleRender() {
   renderTimer = setTimeout(renderPreview, 120);
 }
 let previewRenderId = 0;
+function clearImageUrls() {
+  previewRenderId++;
+  for (const url of imageUrls.values()) URL.revokeObjectURL(url);
+  imageUrls.clear(); imageRequests.clear();
+}
 async function renderPreview() {
   const renderId = ++previewRenderId;
   preview.innerHTML = renderMarkdown(view.state.doc.toString());
   const images = [...preview.querySelectorAll('img[data-md-src]')];
   await Promise.all(images.map(async img => {
     const path = img.dataset.mdSrc;
-    try { const blob = await imageResolver(currentFilePath, path); if (blob && renderId === previewRenderId && img.isConnected) img.src = URL.createObjectURL(blob); } catch (_) { img.removeAttribute('src'); }
+    const key = `${currentFilePath || 'new'}\u0000${path}`;
+    try {
+      let url = imageUrls.get(key);
+      if (!url) {
+        let request = imageRequests.get(key);
+        if (!request) { request = Promise.resolve(imageResolver(currentFilePath, path)); imageRequests.set(key, request); }
+        const blob = await request;
+        if (!blob || renderId !== previewRenderId || !img.isConnected) throw new Error('Image unavailable');
+        url = URL.createObjectURL(blob); imageUrls.set(key, url); imageRequests.delete(key);
+      }
+      if (renderId === previewRenderId && img.isConnected) img.src = url;
+    } catch (_) {
+      imageRequests.delete(key);
+      if (renderId === previewRenderId && img.isConnected) { img.removeAttribute('src'); img.classList.add('image-unavailable'); img.title = translate('image.unavailable'); }
+    }
   }));
   if (renderId === previewRenderId) syncFromEditor();
 }
@@ -260,7 +281,7 @@ function syncFromEditor() {
 }
 
 // ---------------- formatting commands ----------------
-function wrapSelection(before, after = before, placeholder = t('insert.text')) {
+function wrapSelection(before, after = before, placeholder = translate('insert.text')) {
   view.dispatch(view.state.changeByRange(range => {
     const text = view.state.sliceDoc(range.from, range.to);
     if (text.startsWith(before) && text.endsWith(after) && text.length >= before.length + after.length) {
@@ -355,15 +376,15 @@ const commands = {
   task: () => prefixLines(() => '- [ ] ', /^[-*+]\s\[[ xX]\]\s/),
   link: () => {
     const r = view.state.selection.main;
-    const text = view.state.sliceDoc(r.from, r.to) || t('insert.link');
+    const text = view.state.sliceDoc(r.from, r.to) || translate('insert.link');
     const insert = `[${text}](https://)`;
     view.dispatch({ changes: { from: r.from, to: r.to, insert }, selection: { anchor: r.from + text.length + 3, head: r.from + insert.length - 1 } });
     view.focus();
   },
   image: () => {
     const r = view.state.selection.main;
-    const alt = view.state.sliceDoc(r.from, r.to) || t('insert.imageAlt');
-    const insert = `![${alt}](${t('insert.imagePath')})`;
+    const alt = view.state.sliceDoc(r.from, r.to) || translate('insert.imageAlt');
+    const insert = `![${alt}](${translate('insert.imagePath')})`;
     view.dispatch({ changes: { from: r.from, to: r.to, insert }, selection: { anchor: r.from + alt.length + 4, head: r.from + insert.length - 1 } });
     view.focus();
   },
@@ -375,7 +396,7 @@ const commands = {
       view.focus();
     } else insertBlock('```js\n\n```', 6);
   },
-  table: () => insertBlock(t('insert.table'), 2),
+  table: () => insertBlock(translate('insert.table'), 2),
   hr: () => insertBlock('---'),
   'view-split': () => setView('split'),
   'view-editor': () => setView('editor'),
@@ -431,21 +452,22 @@ let countTimer = null;
 function updateStatus() {
   const head = view.state.selection.main.head;
   const line = view.state.doc.lineAt(head);
-  stPos.textContent = t('status.position', { line: formatNumber(line.number), column: formatNumber(head - line.from + 1) });
+  stPos.textContent = translate('status.position', { line: formatNumber(line.number), column: formatNumber(head - line.from + 1) });
   clearTimeout(countTimer);
-  countTimer = setTimeout(() => { const text = view.state.doc.toString(); stCount.textContent = t('status.count', { words: formatNumber(segmentWords(text)), chars: formatNumber(text.length) }); }, 300);
+  countTimer = setTimeout(() => { const text = view.state.doc.toString(); stCount.textContent = translate('status.count', { words: formatNumber(segmentWords(text)), chars: formatNumber(text.length) }); }, 300);
 }
 
 // ---------------- document API ----------------
 function loadDocument({ content = '', name = '', key = null } = {}) {
   clearTimeout(renderTimer);
   renderTimer = null;
+  clearImageUrls();
   currentFilePath = key;
   view.setState(createEditorState(content));
   savedDoc = view.state.doc.toString();
   view.scrollDOM.scrollTop = 0;
   previewWrap.scrollTop = 0;
-  stFile.textContent = name || t('file.untitled');
+  stFile.textContent = name || translate('file.untitled');
   updateStatus();
   dirtyCallback(false);
   renderPreview();
@@ -457,13 +479,13 @@ function markSaved(snapshot = view.state.doc.toString()) {
 }
 function getContent() { return view.state.doc.toString(); }
 function onDirtyChange(callback) { dirtyCallback = typeof callback === 'function' ? callback : () => {}; }
-function setImageResolver(resolver) { imageResolver = typeof resolver === 'function' ? resolver : async () => null; }
+function setImageResolver(resolver) { clearImageUrls(); imageResolver = typeof resolver === 'function' ? resolver : async () => null; renderPreview(); }
 function setLocale(value) { locale = value === 'vi' ? 'vi' : 'en'; applyLocale(locale); updateStatus(); }
 
 function exportDocument(imageMode) {
   const content = getContent();
   const firstHeading = content.match(/^#\s+(.+)$/m);
-  const title = firstHeading ? firstHeading[1] : t('export.document');
+  const title = firstHeading ? firstHeading[1] : translate('export.document');
   return `<!DOCTYPE html>
 <html lang="${getLocale()}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data: https: http:; font-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
@@ -491,7 +513,7 @@ document.addEventListener('drop', e => {
 
 // clicking a task checkbox in preview toggles it in the source
 preview.addEventListener('click', e => {
-  const cb = e.target.closest('input.task-list-item-checkbox');
+  const cb = e.target.closestranslate('input.task-list-item-checkbox');
   if (!cb) return;
   e.preventDefault();
   const boxes = [...preview.querySelectorAll('input.task-list-item-checkbox')];

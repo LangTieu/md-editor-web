@@ -34,3 +34,5 @@ body.dark #statusbar{background:#2d333b;color:#c9d1d9}
 #dialog-content { max-height: 55vh; overflow: auto; }
 #dialog-content button { display: block; width: 100%; text-align: left; margin: 4px 0; }
 #dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+.markdown-body img.image-unavailable { display: inline-block; min-width: 8rem; min-height: 2rem; border: 1px dashed #a66; color: #a44; padding: .4rem; }

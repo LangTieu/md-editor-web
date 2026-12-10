@@ -76,5 +76,6 @@
   "file.statusNew": "New document",
   "file.openFailed": "Could not open file",
   "file.exportName": "Document.html",
-  "file.openFolder": "Open folder…"
+  "file.openFolder": "Open folder…",
+  "image.unavailable": "Local image unavailable"
 }
