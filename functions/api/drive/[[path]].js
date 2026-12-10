@@ -34,8 +34,9 @@ async function readFile(url, token) {
   const metadata = await driveJson(`/files/${encodeURIComponent(id)}?fields=${encodeURIComponent(FIELDS)}`, token);
   const response = await driveFetch(`/files/${encodeURIComponent(id)}?alt=media`, token);
   if (!response.ok) throw Object.assign(new Error('Unable to read Drive file'), { status: response.status });
-  const content = await response.text();
-  return json({ file: metadata, content });
+  const content = await response.arrayBuffer();
+  if (url.searchParams.get('raw') === '1') return new Response(content, { headers: { 'Content-Type': metadata.mimeType || 'application/octet-stream', 'Cache-Control': 'private, no-store' } });
+  return json({ file: metadata, content: new TextDecoder('utf-8', { fatal: true }).decode(content) });
 }
 async function createFile(request, token) {
   const { name, content, parentId } = await request.json();
