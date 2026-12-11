@@ -158,7 +158,10 @@ async function saveAs(provider = null) {
   } catch (error) { await showDialog(t('file.statusError'), error.message); return false; }
 }
 async function save() {
-  if (!session?.handle || !currentProvider?.capabilities.overwrite) return saveAs(session?.handle ? currentProvider : null);
+  // A provider without overwrite support must ask where to save the new copy.
+  // Passing it through here skips the chooser, so the user cannot select a
+  // different destination such as Download.
+  if (!session?.handle || !currentProvider?.capabilities.overwrite) return saveAs();
   session.update(getContent());
   return session.saveNow();
 }

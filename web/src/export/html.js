@@ -48,6 +48,9 @@ export async function buildExportHtml({ content, locale, renderMarkdown, resolve
   const parsed = new DOMParser().parseFromString(`<article>${renderMarkdown(content, 'html')}</article>`, 'text/html');
   const article = parsed.querySelector('article');
   await embedDocumentImages(article, resolveImage);
+  // These offsets belong to the live editor's scroll synchronization and are
+  // not part of the exported document markup.
+  for (const element of article.querySelectorAll('[data-line]')) element.removeAttribute('data-line');
   const title = article.querySelector('h1')?.textContent?.trim() || (locale === 'vi' ? 'Tài liệu' : 'Document');
   return `<!DOCTYPE html><html lang="${locale}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https:; font-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'"><title>${escapeHtml(title)}</title><style>${styles.math}\n${styles.preview}\n${styles.highlight}\n@page{size:A4;margin:15mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;background:#fff}</style></head><body><article class="markdown-body">${article.innerHTML}</article></body></html>`;
 }
