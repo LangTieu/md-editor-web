@@ -20,6 +20,8 @@ import { t as translate, getLocale, setLocale as applyLocale, segmentWords, form
 import hljsLightCss from 'highlight.js/styles/github.css';
 import hljsDarkCss from 'highlight.js/styles/github-dark.css';
 import previewCss from './preview.css';
+import guideEn from './help/guide.en.md';
+import guideVi from './help/guide.vi.md';
 
 // ---------------- styles ----------------
 function addStyle(css, id) {
@@ -482,6 +484,35 @@ function getContent() { return view.state.doc.toString(); }
 function onDirtyChange(callback) { dirtyCallback = typeof callback === 'function' ? callback : () => {}; }
 function setImageResolver(resolver) { clearImageUrls(); imageResolver = typeof resolver === 'function' ? resolver : async () => null; renderPreview(); }
 function setLocale(value) { locale = value === 'vi' ? 'vi' : 'en'; applyLocale(locale); updateStatus(); }
+
+function openMarkdownGuide() {
+  const dialog = document.getElementById('app-dialog');
+  const content = document.getElementById('dialog-content');
+  const actions = document.getElementById('dialog-actions');
+  document.getElementById('dialog-title').textContent = translate('guide.title');
+  const article = document.createElement('article');
+  article.className = 'markdown-body';
+  article.innerHTML = renderMarkdown(getLocale() === 'vi' ? guideVi : guideEn);
+  content.replaceChildren(article);
+  actions.replaceChildren();
+  const sample = document.createElement('button');
+  sample.type = 'button';
+  sample.textContent = translate('guide.openSample');
+  sample.addEventListener('click', () => {
+    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: getLocale() === 'vi' ? guideVi : guideEn } });
+    dialog.close();
+    view.focus();
+  });
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = translate('guide.close');
+  close.addEventListener('click', () => dialog.close());
+  actions.append(sample, close);
+  dialog.showModal();
+}
+
+document.getElementById('markdown-guide').addEventListener('click', openMarkdownGuide);
+document.querySelector('[data-file-action="markdown-guide"]').addEventListener('click', openMarkdownGuide);
 
 async function exportDocument(imageMode) {
   const content = getContent();

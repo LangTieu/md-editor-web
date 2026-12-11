@@ -77,5 +77,9 @@
   "file.openFailed": "Không mở được tệp",
   "file.exportName": "Tai-lieu.html",
   "file.openFolder": "Mở thư mục…",
-  "image.unavailable": "Không thể tải ảnh cục bộ"
+  "image.unavailable": "Không thể tải ảnh cục bộ",
+  "guide.open": "Hướng dẫn Markdown",
+  "guide.title": "Hướng dẫn Markdown",
+  "guide.openSample": "Mở bản mẫu trong editor",
+  "guide.close": "Đóng"
 }

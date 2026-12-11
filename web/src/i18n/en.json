@@ -77,5 +77,9 @@
   "file.openFailed": "Could not open file",
   "file.exportName": "Document.html",
   "file.openFolder": "Open folder…",
-  "image.unavailable": "Local image unavailable"
+  "image.unavailable": "Local image unavailable",
+  "guide.open": "Markdown guide",
+  "guide.title": "Markdown guide",
+  "guide.openSample": "Open the sample in the editor",
+  "guide.close": "Close"
 }

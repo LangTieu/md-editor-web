@@ -79,6 +79,16 @@ async function main() {
       }
     }));
 
+    await test('opens the localized Markdown guide and loads its sample', () => withPage(browser, async page => {
+      await page.locator('#locale-vi').click();
+      await page.locator('#markdown-guide').click();
+      assert.equal(await page.locator('#dialog-title').innerText(), 'Hướng dẫn Markdown');
+      await page.locator('#dialog-content h1').getByText('Hướng dẫn Markdown').waitFor();
+      await page.getByRole('button', { name: 'Mở bản mẫu trong editor' }).click();
+      assert.match(await page.locator('#editor .cm-content').innerText(), /# Hướng dẫn Markdown/);
+      await page.locator('#app-dialog').waitFor({ state: 'hidden' });
+    }));
+
     await test('opens Markdown, marks edits dirty, and saves with Download provider', () => withPage(browser, async page => {
       const [chooser] = await Promise.all([
         page.waitForEvent('filechooser'),
