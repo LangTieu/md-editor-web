@@ -89,6 +89,24 @@ async function main() {
       await page.locator('#app-dialog').waitFor({ state: 'hidden' });
     }));
 
+    await test('saves a new Untitled document through Download', () => withPage(browser, async page => {
+      await page.locator('#editor .cm-content').fill('# New local document');
+      const [download] = await Promise.all([
+        page.waitForEvent('download'),
+        (async () => {
+          await page.locator('#file-menu summary').click();
+          await page.locator('[data-file-action="save"]').click();
+          await page.getByRole('button', { name: /Download a copy|Tải bản sao xuống/ }).click();
+        })()
+      ]);
+      assert.equal(download.suggestedFilename(), 'Untitled.md');
+      assert.match(await fs.readFile(await download.path(), 'utf8'), /# New local document/);
+      await page.locator('#st-save-status[data-dirty="false"]').waitFor();
+    }, page => page.addInitScript(() => {
+      // Exercise the fallback local provider regardless of File System Access support.
+      Object.defineProperty(window, 'showOpenFilePicker', { value: undefined });
+    })));
+
     await test('opens Markdown, marks edits dirty, and saves with Download provider', () => withPage(browser, async page => {
       const [chooser] = await Promise.all([
         page.waitForEvent('filechooser'),

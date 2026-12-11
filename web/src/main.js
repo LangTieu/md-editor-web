@@ -112,13 +112,13 @@ async function attachDocument(result, provider) {
   session?.dispose();
   currentProvider = provider;
   const next = new DocumentSession({
-    provider, handle: result.handle, content: result.content, name: result.handle.name,
+    provider, handle: result.handle, content: result.content, name: result.handle?.name || 'Untitled',
     autosave: !!result.handle && provider.id !== 'download', onState: updateSaveStatus,
     onDraftConflict: draftChoice
   });
   session = next;
   const restored = await session.start();
-  loadDocument({ content: restored.content, name: result.handle.name, key: result.handle.key });
+  loadDocument({ content: restored.content, name: result.handle?.name || 'Untitled', key: result.handle?.key || session.key });
   markSaved(result.content);
   if (restored.content !== result.content) { session.update(restored.content); }
   setImageResolver((_key, path) => provider.resolveImage(session?.handle, path));
@@ -212,7 +212,7 @@ document.addEventListener('drop', async event => {
   try { const content = await openUtf8File(file); await attachDocument({ handle: { key: `import:${crypto.randomUUID()}`, name: file.name, providerId: 'download', ref: null }, content }, providers.download); }
   catch (error) { await showDialog(t('file.openFailed'), error.message); }
 }, true);
-const initial = { handle: { key: `new:${crypto.randomUUID()}`, name: 'Untitled', providerId: 'drive', ref: null }, content: '' };
+const initial = { handle: null, content: '' };
 attachDocument(initial, providers.drive);
 window.addEventListener('pagehide', () => { session?.update(getContent()); session?.flushDraft(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { session?.update(getContent()); session?.flushDraft(); } });
