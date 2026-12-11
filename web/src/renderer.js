@@ -23,7 +23,7 @@ import previewCss from './preview.css';
 
 // ---------------- styles ----------------
 function addStyle(css, id) {
-  const el = document.createElementranslate('style');
+  const el = document.createElement('style');
   el.id = id;
   el.textContent = css;
   document.head.prepend(el);
@@ -54,7 +54,7 @@ installMath(md);
 // add data-line to block tokens for scroll sync
 function injectLineNumbers(tokens, idx, options, env, self) {
   const token = tokens[idx];
-  if (token.map && token.level === 0) token.attrSetranslate('data-line', String(token.map[0]));
+  if (token.map && token.level === 0) token.attrSet('data-line', String(token.map[0]));
   return self.renderToken(tokens, idx, options, env, self);
 }
 ['paragraph_open', 'heading_open', 'blockquote_open', 'bullet_list_open', 'ordered_list_open', 'table_open', 'hr'].forEach(r => {
@@ -89,7 +89,7 @@ function relativeImagePath(src) {
 
 function isSafeRelativeImagePath(path) {
   let depth = 0;
-  for (const part of path.replace(/\\/g, '/').splitranslate('/')) {
+  for (const part of path.replace(/\\/g, '/').split('/')) {
     if (!part || part === '.') continue;
     if (part === '..') {
       if (!depth) return false;
@@ -111,7 +111,7 @@ function renderMarkdown(src, imageMode = 'preview') {
   });
   hydrateMath(fragment, mathContext, DOMPurify);
   filterPreviewInputs(fragment);
-  const container = document.createElementranslate('div');
+  const container = document.createElement('div');
   container.appendChild(fragment);
   // Also handle <img src> in permitted Markdown HTML. Setting file: URLs only
   // after sanitization prevents arbitrary file: markup from weakening DOMPurify.
@@ -511,7 +511,7 @@ document.addEventListener('drop', e => {
 
 // clicking a task checkbox in preview toggles it in the source
 preview.addEventListener('click', e => {
-  const cb = e.target.closestranslate('input.task-list-item-checkbox');
+  const cb = e.target.closest('input.task-list-item-checkbox');
   if (!cb) return;
   e.preventDefault();
   const boxes = [...preview.querySelectorAll('input.task-list-item-checkbox')];
