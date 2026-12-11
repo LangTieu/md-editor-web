@@ -26,7 +26,7 @@ async function withPage(browser, run, beforeLoad = () => {}) {
   const context = await browser.newContext({ acceptDownloads: true });
   const page = await context.newPage();
   try {
-    beforeLoad(page);
+    await beforeLoad(page);
     await page.goto(baseURL, { waitUntil: 'load' });
     await page.locator('.cm-editor').waitFor({ state: 'visible' });
     await run(page);
@@ -106,7 +106,10 @@ async function main() {
       assert.equal(download.suggestedFilename(), 'e2e-fixture.md');
       await page.locator('#st-save-status[data-dirty="false"]').waitFor();
       assert.match(await page.locator('#st-save-status').innerText(), /Saved|Đã lưu/);
-    }));
+    }, page => page.addInitScript(() => {
+      // Keep this test on the Download provider in browsers that expose the File System Access API.
+      Object.defineProperty(window, 'showOpenFilePicker', { value: undefined });
+    })));
 
     await test('exports HTML asynchronously with no file URL', () => withPage(browser, async page => {
       await page.locator('#editor .cm-content').fill('# Exported E2E\n\nSafe HTML');
