@@ -7,7 +7,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const port = Number(process.env.PORT || 8788);
 const baseURL = `http://127.0.0.1:${port}`;
-const spec = path.join(root, 'tests/e2e/app.spec.js');
+const spec = path.join(root, 'tests/e2e/app.spec.cjs');
 const browsers = ['chromium', 'webkit'];
 
 function checkServer() {
